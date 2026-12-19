@@ -1,4 +1,4 @@
-import "./cafe.css";
+import {Counter, Glyph} from "./Counter";
 import { useState, useEffect, useCallback, useContext, createContext, useRef } from "react";
 
 /* ------------------------------------------------------------------ */
@@ -119,19 +119,19 @@ function computeFloat(quantities) {
 
 const darkTokens = {
   name: "dark",
-  bg: "#081e1d",
-  bgElevated: "#102d2b",
-  bgElevated2: "#183b37",
-  bgInput: "#092421",
-  border: "#183b37",
-  borderStrong: "#31504b",
-  borderInput: "#41635c",
-  textPrimary: "#fff6e6",
-  textSecondary: "#d7ebe3",
-  textMuted: "#9bbdb3",
-  textFaint: "#73958c",
-  accentGold: "#ffb680",
-  accentGoldDark: "#ff895e",
+  bg: "#191a1d",
+  bgElevated: "#242529",
+  bgElevated2: "#303136",
+  bgInput: "#131417",
+  border: "#303136",
+  borderStrong: "#424348",
+  borderInput: "#53555b",
+  textPrimary: "#f7f7f8",
+  textSecondary: "#e0e1e5",
+  textMuted: "#aaabb1",
+  textFaint: "#898b92",
+  accentGold: "#ffda39",
+  accentGoldDark: "#f9be19",
   accentBlue: "#7fb0e0",
   danger: "#e2685c",
   dangerBg: "#241512",
@@ -142,19 +142,19 @@ const darkTokens = {
 
 const lightTokens = {
   name: "light",
-  bg: "#f9f6ed",
+  bg: "#e5e5e3",
   bgElevated: "#ffffff",
-  bgElevated2: "#e2eee7",
-  bgInput: "#f4f8f5",
-  border: "#dce6de",
-  borderStrong: "#c9dbd1",
-  borderInput: "#b2cabc",
-  textPrimary: "#102f2a",
-  textSecondary: "#35534b",
-  textMuted: "#536e65",
-  textFaint: "#789088",
-  accentGold: "#006855",
-  accentGoldDark: "#015446",
+  bgElevated2: "#d3d4d3",
+  bgInput: "#f4f4f3",
+  border: "#c7c8c8",
+  borderStrong: "#bbbcbf",
+  borderInput: "#a0a1a4",
+  textPrimary: "#17181a",
+  textSecondary: "#37383d",
+  textMuted: "#55565b",
+  textFaint: "#686970",
+  accentGold: "#745300",
+  accentGoldDark: "#583c00",
   accentBlue: "#35688f",
   danger: "#c1473b",
   dangerBg: "#fbecea",
@@ -198,7 +198,7 @@ const globalStyles = `
   button:disabled { cursor: default; }
   a, button, [role="button"] { -webkit-tap-highlight-color: transparent; }
 
-  :focus-visible { outline: 2px solid var(--focus-ring, #ffb680); outline-offset: 2px; border-radius: 6px; }
+  :focus-visible { outline: 2px solid var(--focus-ring, #ffda39); outline-offset: 2px; border-radius: 6px; }
 
   .row-hover { transition: background 0.15s ease; }
   .row-hover:active { background: rgba(127,127,127,0.14) !important; }
@@ -455,7 +455,7 @@ function AllocTable({ alloc, title, variant }) {
             {title}
           </span>
         </div>
-        <span style={{ fontFamily: fontBody, fontVariantNumeric: "tabular-nums", fontSize: 26, fontWeight: 800, color: accent, letterSpacing: -0.5 }}>
+        <span style={{ fontFamily: fontBody, fontVariantNumeric: "tabular-nums", fontSize: 21, fontWeight: 800, color: accent, letterSpacing: -0.5 }}>
           {fmt(total)}
         </span>
       </div>
@@ -483,93 +483,6 @@ function AllocTable({ alloc, title, variant }) {
     </div>
   );
 }
-
-function DenomRow({ denom, qty, onChange }) {
-  const { t } = useTheme();
-  const handleInput = (e) => {
-    const v = e.target.value;
-    if (v === "" || /^\d+$/.test(v)) onChange(v === "" ? "" : parseInt(v, 10));
-  };
-  const subtotal = (qty || 0) * denom.value;
-
-  return (
-    <div className="row-hover" data-kind={denom.type} data-filled={subtotal > 0} style={{
-      display: "flex", alignItems: "center",
-      padding: "13px 16px",
-      borderBottom: `1px solid ${t.border}`,
-      gap: 12,
-      background: t.bgElevated,
-    }}>
-      <div style={{ flex: 1 }}>
-        <div style={{ fontSize: 14, color: t.textSecondary, fontWeight: 500 }}>{denom.label}</div>
-        {denom.rouleauQty && (
-          <div style={{ fontSize: 11, color: t.textMuted, marginTop: 2, fontVariantNumeric: "tabular-nums" }}>
-            {denom.rouleauQty} pièces · {fmt(denom.value)}
-          </div>
-        )}
-      </div>
-      <input
-        inputMode="numeric"
-        pattern="[0-9]*"
-        aria-label={`Quantité — ${denom.label}`}
-        value={qty === "" || qty == null ? "" : qty}
-        onChange={handleInput}
-        placeholder="0"
-        style={{
-          width: 60, textAlign: "center",
-          background: t.bgInput,
-          border: `1.5px solid ${t.borderInput}`,
-          borderRadius: 10,
-          color: t.textPrimary,
-          fontSize: 16,
-          fontWeight: 600,
-          fontVariantNumeric: "tabular-nums",
-          padding: "10px 4px",
-          transition: "border-color 0.15s, box-shadow 0.15s",
-        }}
-        onFocus={e => { e.target.style.borderColor = t.accentGold; e.target.style.boxShadow = `0 0 0 3px ${t.accentGold}22`; }}
-        onBlur={e => { e.target.style.borderColor = t.borderInput; e.target.style.boxShadow = "none"; }}
-      />
-      <div style={{
-        width: 76, textAlign: "right",
-        fontSize: 13, fontWeight: 600, fontVariantNumeric: "tabular-nums",
-        color: subtotal > 0 ? t.accentGold : t.textFaint,
-      }}>
-        {subtotal > 0 ? fmt(subtotal) : "—"}
-      </div>
-    </div>
-  );
-}
-
-function Section({ title, keys, quantities, onChange }) {
-  const { t } = useTheme();
-  const total = keys.reduce((acc, d) => acc + (quantities[d.label] || 0) * d.value, 0);
-  return (
-    <div className="ledger">
-      <div style={{
-        display: "flex", justifyContent: "space-between", alignItems: "center",
-        padding: "12px 16px",
-        background: t.bg,
-        borderTop: `1px solid ${t.border}`,
-        borderBottom: `1px solid ${t.border}`,
-      }}>
-        <span style={{ fontSize: 11, letterSpacing: 1.5, color: t.textMuted, textTransform: "uppercase", fontWeight: 700 }}>
-          {title}
-        </span>
-        <span style={{ fontSize: 13, color: total > 0 ? t.accentGold : t.textFaint, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
-          {total > 0 ? fmt(total) : "—"}
-        </span>
-      </div>
-      {keys.map(d => (
-        <DenomRow key={d.label} denom={d} qty={quantities[d.label]} onChange={v => onChange(d.label, v)} />
-      ))}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Navigation & header                                                  */
-/* ------------------------------------------------------------------ */
 
 const SECTIONS = [
   { id: "home",       label: "Accueil" },
@@ -761,76 +674,27 @@ function ViewHeader({ activeSection, onSectionChange, title, right, children }) 
 /* Accueil                                                              */
 /* ------------------------------------------------------------------ */
 
-const HOME_GROUPS = [
-  { title: "Mon quart", ids: ["historique", "checklist", "horaire"] },
-  { title: "Informations",    ids: ["menu", "urgence", "formation", "about"] },
-];
-
-function HomeView({ activeSection, onSectionChange }) {
-  const { t } = useTheme();
-  const byId = Object.fromEntries(SECTIONS.map(s => [s.id, s]));
-
-  return (
-    <div>
-      <ViewHeader activeSection={activeSection} onSectionChange={onSectionChange} title={null} />
-      <button className="poster" onClick={() => onSectionChange("caisse")}>
-        <small>OUTILS DU QUART</small>
-        <strong>À la caisse.</strong>
-        <span>Ouvrir le compteur　↗</span>
-      </button>
-      <div style={{ padding: "18px 14px 40px" }}>
-        {HOME_GROUPS.map((group, gi) => (
-          <div key={group.title} style={{ marginBottom: gi < HOME_GROUPS.length - 1 ? 22 : 0 }}>
-            <div style={{
-              fontSize: 11, letterSpacing: 1.5, fontWeight: 700, textTransform: "uppercase",
-              color: t.textMuted, marginBottom: 10, paddingLeft: 2,
-            }}>
-              {group.title}
-            </div>
-            <div className="tiles" style={{
-              background: t.bgElevated, border: `1px solid ${t.border}`,
-              borderRadius: 16, overflow: "hidden", boxShadow: `0 1px 2px ${t.shadow}`,
-            }}>
-              {group.ids.map((id, i) => {
-                const s = byId[id];
-                return (
-                  <button
-                    key={s.id}
-                    className="row-hover press slide-up"
-                    onClick={() => onSectionChange(s.id)}
-                    style={{
-                      display: "flex", justifyContent: "space-between", alignItems: "center",
-                      width: "100%", textAlign: "left",
-                      background: "transparent",
-                      border: "none",
-                      borderBottom: i < group.ids.length - 1 ? `1px solid ${t.border}` : "none",
-                      padding: "15px 16px",
-                      fontFamily: fontBody,
-                      animationDelay: `${(gi * group.ids.length + i) * 45}ms`,
-                    }}
-                  >
-                    <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                      <span className="icon-badge" style={{
-                        display: "flex", alignItems: "center", justifyContent: "center",
-                        width: 34, height: 34, borderRadius: 10,
-                        background: `${t.accentGold}18`, flexShrink: 0,
-                      }}>
-                        <SectionIcon id={s.id} color={t.accentGold} />
-                      </span>
-                      <span style={{ fontSize: 15, fontWeight: 600, color: t.textPrimary }}>{s.label}</span>
-                    </span>
-                    <span className="chevron" style={{ transform: "rotate(-90deg)", display: "flex", opacity: 0.7 }}>
-                      <ChevronIcon color={t.textMuted} />
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </div>
+function DeviceHeader({activeSection,onSectionChange}) {
+  return <header className="device-head">
+    <SectionSwitcher active={activeSection} onChange={onSectionChange}/>
+    <div className="brand">
+      <svg aria-hidden="true" viewBox="0 0 32 32" width="29" height="29" fill="none" stroke="currentColor" strokeWidth="3.4">
+        <path d="M7 18C1 11 13 10 8 3M15 18C9 11 21 10 16 3M23 18C17 11 29 10 24 3M2 22H30M7 28H25"/>
+      </svg>Café St. Mary
     </div>
-  );
+    <ThemeToggleButton/>
+  </header>;
+}
+
+function HomeView(props) {
+  return <main className="device launcher">
+    <DeviceHeader {...props}/>
+    <h1>Outils du café</h1>
+    <div className="apps">{SECTIONS.slice(1).map(s=>
+      <button key={s.id} onClick={()=>props.onSectionChange(s.id)}>
+        <SectionIcon id={s.id} size={30} color="currentColor"/>{s.label}
+      </button>)}</div>
+  </main>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1221,7 +1085,7 @@ function CashHistoryView({ activeSection, onSectionChange }) {
                   {isOpen && (
                     <div style={{ padding: "0 14px 14px" }}>
                       <AllocTable alloc={entry.floatAlloc} title="Float · gardé en caisse" variant="float" />
-                      <AllocTable alloc={entry.depotAlloc} title="Dépôt · enveloppe" variant="depot" />
+                      <AllocTable alloc={entry.depotAlloc} title="Dépôt" variant="depot" />
                     </div>
                   )}
                 </div>
@@ -1248,8 +1112,20 @@ function CashHistoryView({ activeSection, onSectionChange }) {
 /* Compteur de caisse                                                   */
 /* ------------------------------------------------------------------ */
 
+function ReceiptGroup({title, alloc}) {
+  const rows = DENOMINATIONS.filter(d => alloc[d.label]);
+  const total = rows.reduce((sum,d) => sum + alloc[d.label] * d.value,0);
+  return <section className="receipt-group">
+    <h3><span>{title}</span><strong>{fmt(total)}</strong></h3>
+    {rows.map(d => <div key={d.label}>
+      <span>{d.label}</span><span>× {alloc[d.label]}</span>
+      <span>{fmt(alloc[d.label] * d.value)}</span>
+    </div>)}
+    {!rows.length && <p>Aucun montant</p>}
+  </section>;
+}
+
 function CaisseView({ activeSection, onSectionChange }) {
-  const { t } = useTheme();
   const [quantities, setQuantities] = useState({});
   const [result, setResult] = useState(null);
 
@@ -1260,11 +1136,11 @@ function CaisseView({ activeSection, onSectionChange }) {
 
   const totalCents = DENOMINATIONS.reduce((acc, d) => acc + (quantities[d.label] || 0) * d.value, 0);
   const canCalculate = totalCents >= FLOAT_TARGET;
-  const progressPct = Math.min(100, Math.round((totalCents / FLOAT_TARGET) * 100));
-
-  const billets  = [...DENOMINATIONS.filter(d => d.type === "billet")].reverse();
-  const rouleaux = [...DENOMINATIONS.filter(d => d.type === "rouleau")].reverse();
-  const pieces   = [...DENOMINATIONS.filter(d => d.type === "piece")].reverse();
+  const [busy, setBusy] = useState(false);
+  const ticket = useRef(null);
+  useEffect(() => {
+    if (result && !ticket.current.open) ticket.current.showModal();
+  }, [result]);
 
   const reset = () => {
     if (!window.confirm("Réinitialiser le compteur de caisse ?")) return;
@@ -1278,6 +1154,7 @@ function CaisseView({ activeSection, onSectionChange }) {
       return;
     }
     const calcResult = computeFloat(quantities);
+    setBusy(true);
     setResult(calcResult);
     try {
       await appendCashHistory({
@@ -1288,109 +1165,32 @@ function CaisseView({ activeSection, onSectionChange }) {
         depotAlloc: calcResult.depotAlloc,
       });
     } catch {
-      setResult({ ...calcResult, saveError: "Le comptage n'a pas pu être enregistré dans l'historique partagé." });
+      setResult(current => current && { ...calcResult, saveError: "Le comptage n'a pas pu être enregistré dans l'historique partagé." });
+    } finally {
+      setBusy(false);
     }
   };
 
   return (
-    <div>
-      <ViewHeader
-        activeSection={activeSection}
-        onSectionChange={onSectionChange}
-        title="Ma caisse"
-        right={
-          <div className="balance" aria-live="polite" style={{ textAlign: "right" }}>
-            <div style={{ fontSize: 10, color: t.textMuted, letterSpacing: 1, marginBottom: 4, textTransform: "uppercase", fontWeight: 600 }}>Total</div>
-            <div style={{
-              fontFamily: fontBody, fontVariantNumeric: "tabular-nums",
-              fontSize: 21, fontWeight: 800,
-              color: canCalculate ? t.accentGold : totalCents > 0 ? t.textPrimary : t.textFaint,
-              letterSpacing: -0.5,
-            }}>
-              {fmt(totalCents)}
-            </div>
-          </div>
-        }
-      >
-        <div style={{ marginTop: 16 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 7 }}>
-            <span style={{ fontSize: 10, color: t.textMuted, letterSpacing: 1, textTransform: "uppercase", fontWeight: 600 }}>
-              Objectif 300,00 $
-            </span>
-            <span style={{ fontSize: 10, fontWeight: 700, color: canCalculate ? t.accentGold : t.textMuted, fontVariantNumeric: "tabular-nums" }}>
-              {progressPct}%
-            </span>
-          </div>
-          <div style={{ height: 8, background: t.bgElevated2, borderRadius: 99, overflow: "hidden" }}>
-            <div style={{
-              height: "100%",
-              width: `${progressPct}%`,
-              background: canCalculate
-                ? `linear-gradient(90deg, ${t.accentGoldDark}, ${t.accentGold})`
-                : `linear-gradient(90deg, ${t.textFaint}, ${t.textMuted})`,
-              borderRadius: 99,
-              transition: "width 0.35s cubic-bezier(0.16, 1, 0.3, 1)",
-            }} />
-          </div>
-        </div>
-      </ViewHeader>
-
-      {/* Result */}
-      {result && (
-        <div style={{ padding: "14px 14px 0" }}>
-          {result.error ? (
-            <div className="slide-up" style={{
-              background: t.dangerBg,
-              border: `1px solid ${t.dangerBorder}`,
-              borderRadius: 14,
-              padding: "14px 16px",
-              color: t.danger,
-              fontSize: 13,
-              fontWeight: 500,
-            }}>
-              {result.message}
-            </div>
-          ) : (
-            <>
-              {result.saveError && (
-                <div style={{ color: t.danger, fontSize: 12, marginBottom: 10 }}>{result.saveError}</div>
-              )}
-              <AllocTable alloc={result.floatAlloc} title="Float · garder en caisse" variant="float" />
-              <AllocTable alloc={result.depotAlloc} title="Dépôt · enveloppe" variant="depot" />
-            </>
-          )}
-        </div>
-      )}
-
-      {/* Inputs */}
-      <div className="money">
-        <Section title="Billets"          keys={billets}  quantities={quantities} onChange={handleChange} />
-        <Section title="Pièces détachées" keys={pieces}   quantities={quantities} onChange={handleChange} />
-        <Section title="Rouleaux"         keys={rouleaux} quantities={quantities} onChange={handleChange} />
-      </div>
-
-      {/* Bottom bar */}
-      <div style={{
-        position: "fixed", bottom: 0,
-        left: "50%", transform: "translateX(-50%)",
-        width: "100%", maxWidth: 720, borderRadius: "22px 22px 0 0", zIndex: 9,
-        background: `${t.bg}f0`,
-        backdropFilter: "blur(14px) saturate(1.4)",
-        WebkitBackdropFilter: "blur(14px) saturate(1.4)",
-        borderTop: `1px solid ${t.border}`,
-        boxShadow: `0 -4px 20px ${t.shadow}`,
-        padding: "14px 16px max(16px, env(safe-area-inset-bottom))",
-      }}>
-        <div style={{ display: "flex", gap: 10 }}>
-          <div style={{ flex: 1 }}>
-            <Btn variant="ghost" onClick={reset}>Réinitialiser</Btn>
-          </div>
-          <div style={{ flex: 3 }}>
-            <Btn onClick={calculate} disabled={!canCalculate && totalCents === 0}>Calculer</Btn>
-          </div>
-        </div>
-      </div>
-    </div>
+    <main className="device register">
+      <DeviceHeader activeSection={activeSection} onSectionChange={onSectionChange}/>
+      <Counter denoms={DENOMINATIONS} quantities={quantities} change={handleChange}
+        total={totalCents} target={FLOAT_TARGET} fmt={fmt} calculate={calculate} reset={reset} busy={busy}/>
+      <dialog className="ticket" ref={ticket} aria-label="Résultat du comptage" onClose={()=>setResult(null)}>
+        <header><strong>Café St. Mary</strong>
+          <button aria-label="Fermer" onClick={()=>ticket.current.close()}><Glyph name="close"/></button>
+        </header>
+        {result && <>
+          <div className="grand-total">Total compté<strong>{fmt(totalCents)}</strong></div>
+          {result.error ? <p role="alert">{result.message}</p> : <>
+            {result.saveError && <p role="alert">{result.saveError}</p>}
+            <ReceiptGroup alloc={result.floatAlloc} title="À garder en caisse"/>
+            <ReceiptGroup alloc={result.depotAlloc} title="Dépôt"/>
+            <div className="barcode" aria-hidden="true"/>
+          </>}
+        </>}
+      </dialog>
+    </main>
   );
 }
 
@@ -1411,12 +1211,15 @@ const VIEWS = {
 };
 
 export default function App() {
-  const [section, setSection] = useState("home");
+  const [section, setSection] = useState("caisse");
   const [themeName, setThemeName] = useState(() => loadJSON(LS_KEYS.theme, "dark"));
 
   useEffect(() => saveJSON(LS_KEYS.theme, themeName), [themeName]);
 
   const t = themeName === "light" ? lightTokens : darkTokens;
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.bg);
+  }, [t.bg]);
   const toggleTheme = () => setThemeName(n => (n === "dark" ? "light" : "dark"));
 
   const ActiveView = VIEWS[section] || HomeView;
@@ -1425,19 +1228,19 @@ export default function App() {
     <ThemeContext.Provider value={{ t, themeName, toggleTheme }}>
       <style>{`body { background: ${t.bg}; --focus-ring: ${t.accentGold}; }`}</style>
       <style>{globalStyles}</style>
-      <div style={{
-        minHeight: "100vh",
+      <div data-skin={themeName} style={{
+        minHeight: "100svh",
         background: t.bg,
         color: t.textPrimary,
         fontFamily: fontBody,
-        maxWidth: ["home","caisse"].includes(section) ? 1140 : 600,
+        maxWidth: 500,
         "--line": t.border, "--panel": t.bgElevated, "--ink": t.textPrimary, "--accent": t.accentGold,
         margin: "0 auto",
       }}>
         <div key={section} className="fade-in">
-          <ActiveView activeSection={section} onSectionChange={setSection} />
+          <ActiveView activeSection={section} onSectionChange={next => {window.scrollTo(0,0); setSection(next)}} />
         </div>
-        <AppFooter />
+        {section !== "caisse" && <AppFooter />}
       </div>
     </ThemeContext.Provider>
   );

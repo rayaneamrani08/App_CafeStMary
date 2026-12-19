@@ -4,8 +4,8 @@
   "description": "Float et dépôt — Café St. Mary",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a120a",
-  "theme_color": "#0a120a",
+  "background_color": "#191a1d",
+  "theme_color": "#191a1d",
   "orientation": "portrait",
   "icons": [
     {
