@@ -25,7 +25,7 @@
   font-variant-numeric:tabular-nums;
 }
 .device button {touch-action:manipulation;color:inherit;border:0}
-.device-head,.brand,.strip,.goal,.tray,.stepper,.controls,.modes,.ticket header {
+.device-head,.brand,.goal,.tray,.stepper,.controls,.category,.ticket header {
   display:flex;align-items:center;justify-content:space-between;
 }
 .device-head {padding-top:10px}
@@ -60,23 +60,25 @@
 .goal strong {color:var(--ink);font-weight:600}
 .meter {height:5px;border-radius:6px;margin-top:9px;background:var(--lip);overflow:hidden}
 .meter div {background:var(--accent);height:100%;transition:width .22s;border-radius:inherit}
-.modes,.stepper {
+.stepper {
   background:var(--inset);border-radius:15px;padding:4px;
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 48%,transparent);
 }
-.modes button,.controls button,.stepper button,.apps button {
+.controls button,.stepper button,.apps button {
   display:flex;align-items:center;justify-content:center;gap:7px;
   border-radius:11px;font-weight:650;letter-spacing:-.32px;
   background:var(--key);box-shadow:var(--raise);
   transition:transform .09s, box-shadow .09s;
 }
-.modes button {flex:1;height:44px;font-size:14px;color:var(--muted);background:none;box-shadow:none}
-.modes button[aria-pressed=true] {background:color-mix(in srgb,var(--accent) 16%,var(--panel));box-shadow:none;color:var(--accent)}
-[data-skin=light] .stepper button,[data-skin=light] .controls button:first-child,[data-skin=light] .modes button[aria-pressed=true] {background:var(--panel);box-shadow:var(--raise)}
-.modes button svg {width:18px}
-.strip {font:600 12px Menlo,monospace;letter-spacing:1px;text-transform:uppercase;gap:14px;color:var(--muted);padding:0 4px}
-.strip i {flex:1;background:var(--line);height:1px}
-.strip strong {font-size:14px;letter-spacing:0;color:var(--ink)}
+[data-skin=light] .stepper button,[data-skin=light] .controls button:first-child {background:var(--panel);box-shadow:var(--raise)}
+.category {
+  position:relative;gap:10px;padding:0 16px;min-height:54px;border-radius:15px;
+  background:var(--key);color:var(--accent);font-size:17px;font-weight:650;
+}
+.category strong {margin-left:auto;color:var(--ink);font-size:16px;overflow-wrap:anywhere}
+.category svg {flex-shrink:0}
+.category select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.category:focus-within {outline:2px solid var(--accent);outline-offset:2px}
 .trays {flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
 .tray {flex:1;min-height:60px;max-height:106px;gap:clamp(8px,3.4vw,16px);padding:4px 2px}
 .tray+.tray {border-top:1px solid var(--line)}
@@ -120,7 +122,7 @@ body:has(dialog[open]) {overflow:hidden}
 @media(max-width:360px) {
   .stepper {width:50%}
   .tray {gap:7px}
-  .modes button {font-size:13px;gap:4px}
+  .category {gap:6px;padding:0 10px}
   .price small {font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.meter div{transition:none}}
@@ -166,8 +168,8 @@ body:has(dialog[open]) {overflow:hidden}
   .device {gap:5px}
   .balance output {font-size:min(8svh,var(--fit));margin:0 0 3px}
   .meter {height:4px;margin-top:4px}
-  .strip {display:none}
+  .category {min-height:46px}
   .tray {min-height:53px;padding-block:0}
-  .modes,.stepper {padding:3px}
+  .stepper {padding:3px}
   .controls button {height:46px}
 }

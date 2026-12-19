@@ -2,6 +2,7 @@ import {useState} from "react";
 import "./cafe.css";
 
 const paths = {
+  down:"M6 9l6 6 6-6",
   reset:"M3 11a9 9 0 1 1 2.2 7M3 4v7h7",
   arrow:"M3 12h17m-7-7 7 7-7 7",
   billet:"M2 5h20v14H2z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M5 12h.1m13.8 0h.1",
@@ -49,12 +50,15 @@ export function Counter({denoms, quantities, change, total, target, fmt, calcula
       </div>
       <div className="meter" aria-hidden="true"><div style={{width:Math.min(100,total/target*100)+"%"}}/></div>
     </section>
-    <div className="modes" role="group" aria-label="Type de monnaie">
-      {Object.entries(groups).map(([key,label])=><button key={key} onClick={()=>setTab(key)} aria-pressed={tab===key}>
-        <Glyph name={key}/>{label}
-      </button>)}
+    <div className="category">
+      <Glyph name={tab}/>
+      <span aria-hidden="true">{groups[tab]}</span>
+      <strong>{fmt(subtotal)}</strong>
+      <Glyph name="down"/>
+      <select aria-label="Type de monnaie" value={tab} onChange={e=>setTab(e.target.value)}>
+        {Object.entries(groups).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+      </select>
     </div>
-    <div className="strip"><span>{groups[tab]}</span><i/><strong>{fmt(subtotal)}</strong></div>
     <div key={tab} className="trays fade-in">
       {rows.map(d=>{
         const count = quantities[d.label]||0;
