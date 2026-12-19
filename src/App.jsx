@@ -1,3 +1,4 @@
+import "./cafe.css";
 import { useState, useEffect, useCallback, useContext, createContext, useRef } from "react";
 
 /* ------------------------------------------------------------------ */
@@ -118,19 +119,19 @@ function computeFloat(quantities) {
 
 const darkTokens = {
   name: "dark",
-  bg: "#14110d",
-  bgElevated: "#1c1712",
-  bgElevated2: "#241e17",
-  bgInput: "#201a14",
-  border: "#241e17",
-  borderStrong: "#362d22",
-  borderInput: "#3d3226",
-  textPrimary: "#f7f3ec",
-  textSecondary: "#d8cfc0",
-  textMuted: "#8c8271",
-  textFaint: "#4a4133",
-  accentGold: "#e3b563",
-  accentGoldDark: "#c89144",
+  bg: "#081e1d",
+  bgElevated: "#102d2b",
+  bgElevated2: "#183b37",
+  bgInput: "#092421",
+  border: "#183b37",
+  borderStrong: "#31504b",
+  borderInput: "#41635c",
+  textPrimary: "#fff6e6",
+  textSecondary: "#d7ebe3",
+  textMuted: "#9bbdb3",
+  textFaint: "#73958c",
+  accentGold: "#ffb680",
+  accentGoldDark: "#ff895e",
   accentBlue: "#7fb0e0",
   danger: "#e2685c",
   dangerBg: "#241512",
@@ -141,19 +142,19 @@ const darkTokens = {
 
 const lightTokens = {
   name: "light",
-  bg: "#faf6ef",
+  bg: "#f9f6ed",
   bgElevated: "#ffffff",
-  bgElevated2: "#f3ebdc",
-  bgInput: "#f6efe1",
-  border: "#ece1cc",
-  borderStrong: "#e0d2b4",
-  borderInput: "#d8c6a0",
-  textPrimary: "#221c13",
-  textSecondary: "#5b5140",
-  textMuted: "#948a73",
-  textFaint: "#d9cfb9",
-  accentGold: "#a9721f",
-  accentGoldDark: "#8a5a16",
+  bgElevated2: "#e2eee7",
+  bgInput: "#f4f8f5",
+  border: "#dce6de",
+  borderStrong: "#c9dbd1",
+  borderInput: "#b2cabc",
+  textPrimary: "#102f2a",
+  textSecondary: "#35534b",
+  textMuted: "#536e65",
+  textFaint: "#789088",
+  accentGold: "#006855",
+  accentGoldDark: "#015446",
   accentBlue: "#35688f",
   danger: "#c1473b",
   dangerBg: "#fbecea",
@@ -197,7 +198,7 @@ const globalStyles = `
   button:disabled { cursor: default; }
   a, button, [role="button"] { -webkit-tap-highlight-color: transparent; }
 
-  :focus-visible { outline: 2px solid var(--focus-ring, #e3b563); outline-offset: 2px; border-radius: 6px; }
+  :focus-visible { outline: 2px solid var(--focus-ring, #ffb680); outline-offset: 2px; border-radius: 6px; }
 
   .row-hover { transition: background 0.15s ease; }
   .row-hover:active { background: rgba(127,127,127,0.14) !important; }
@@ -261,7 +262,7 @@ function Btn({ children, onClick, variant = "primary", style, disabled }) {
   const variants = {
     primary: {
       background: `linear-gradient(135deg, ${t.accentGoldDark}, ${t.accentGold})`,
-      color: "#1c1508",
+      color: t.name === "light" ? "white" : "#22170e",
       boxShadow: `0 4px 14px ${t.shadow}`,
     },
     ghost:   { background: t.bgElevated2, border: `1px solid ${t.borderStrong}`, color: t.textSecondary },
@@ -492,7 +493,7 @@ function DenomRow({ denom, qty, onChange }) {
   const subtotal = (qty || 0) * denom.value;
 
   return (
-    <div className="row-hover" style={{
+    <div className="row-hover" data-kind={denom.type} data-filled={subtotal > 0} style={{
       display: "flex", alignItems: "center",
       padding: "13px 16px",
       borderBottom: `1px solid ${t.border}`,
@@ -544,7 +545,7 @@ function Section({ title, keys, quantities, onChange }) {
   const { t } = useTheme();
   const total = keys.reduce((acc, d) => acc + (quantities[d.label] || 0) * d.value, 0);
   return (
-    <div style={{ marginBottom: 2 }}>
+    <div className="ledger">
       <div style={{
         display: "flex", justifyContent: "space-between", alignItems: "center",
         padding: "12px 16px",
@@ -736,7 +737,7 @@ function ViewHeader({ activeSection, onSectionChange, title, right, children }) 
       position: "sticky", top: 0, zIndex: 10,
       borderBottom: `1px solid ${t.border}`,
     }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: title ? 16 : 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <SectionSwitcher active={activeSection} onChange={onSectionChange} />
           <div style={{ fontSize: 10.5, letterSpacing: 2.5, color: t.accentGold, textTransform: "uppercase", fontWeight: 700 }}>
@@ -761,7 +762,7 @@ function ViewHeader({ activeSection, onSectionChange, title, right, children }) 
 /* ------------------------------------------------------------------ */
 
 const HOME_GROUPS = [
-  { title: "Outils du quart", ids: ["caisse", "historique", "checklist", "horaire"] },
+  { title: "Mon quart", ids: ["historique", "checklist", "horaire"] },
   { title: "Informations",    ids: ["menu", "urgence", "formation", "about"] },
 ];
 
@@ -771,7 +772,12 @@ function HomeView({ activeSection, onSectionChange }) {
 
   return (
     <div>
-      <ViewHeader activeSection={activeSection} onSectionChange={onSectionChange} title="Bienvenue" />
+      <ViewHeader activeSection={activeSection} onSectionChange={onSectionChange} title={null} />
+      <button className="poster" onClick={() => onSectionChange("caisse")}>
+        <small>OUTILS DU QUART</small>
+        <strong>À la caisse.</strong>
+        <span>Ouvrir le compteur　↗</span>
+      </button>
       <div style={{ padding: "18px 14px 40px" }}>
         {HOME_GROUPS.map((group, gi) => (
           <div key={group.title} style={{ marginBottom: gi < HOME_GROUPS.length - 1 ? 22 : 0 }}>
@@ -781,7 +787,7 @@ function HomeView({ activeSection, onSectionChange }) {
             }}>
               {group.title}
             </div>
-            <div style={{
+            <div className="tiles" style={{
               background: t.bgElevated, border: `1px solid ${t.border}`,
               borderRadius: 16, overflow: "hidden", boxShadow: `0 1px 2px ${t.shadow}`,
             }}>
@@ -1291,9 +1297,9 @@ function CaisseView({ activeSection, onSectionChange }) {
       <ViewHeader
         activeSection={activeSection}
         onSectionChange={onSectionChange}
-        title="Compteur de caisse"
+        title="Ma caisse"
         right={
-          <div style={{ textAlign: "right" }}>
+          <div className="balance" aria-live="polite" style={{ textAlign: "right" }}>
             <div style={{ fontSize: 10, color: t.textMuted, letterSpacing: 1, marginBottom: 4, textTransform: "uppercase", fontWeight: 600 }}>Total</div>
             <div style={{
               fontFamily: fontBody, fontVariantNumeric: "tabular-nums",
@@ -1315,7 +1321,7 @@ function CaisseView({ activeSection, onSectionChange }) {
               {progressPct}%
             </span>
           </div>
-          <div style={{ height: 4, background: t.bgElevated2, borderRadius: 99, overflow: "hidden" }}>
+          <div style={{ height: 8, background: t.bgElevated2, borderRadius: 99, overflow: "hidden" }}>
             <div style={{
               height: "100%",
               width: `${progressPct}%`,
@@ -1357,7 +1363,7 @@ function CaisseView({ activeSection, onSectionChange }) {
       )}
 
       {/* Inputs */}
-      <div style={{ paddingBottom: 110 }}>
+      <div className="money">
         <Section title="Billets"          keys={billets}  quantities={quantities} onChange={handleChange} />
         <Section title="Pièces détachées" keys={pieces}   quantities={quantities} onChange={handleChange} />
         <Section title="Rouleaux"         keys={rouleaux} quantities={quantities} onChange={handleChange} />
@@ -1367,13 +1373,13 @@ function CaisseView({ activeSection, onSectionChange }) {
       <div style={{
         position: "fixed", bottom: 0,
         left: "50%", transform: "translateX(-50%)",
-        width: "100%", maxWidth: 480,
+        width: "100%", maxWidth: 720, borderRadius: "22px 22px 0 0", zIndex: 9,
         background: `${t.bg}f0`,
         backdropFilter: "blur(14px) saturate(1.4)",
         WebkitBackdropFilter: "blur(14px) saturate(1.4)",
         borderTop: `1px solid ${t.border}`,
         boxShadow: `0 -4px 20px ${t.shadow}`,
-        padding: "12px 16px 32px",
+        padding: "14px 16px max(16px, env(safe-area-inset-bottom))",
       }}>
         <div style={{ display: "flex", gap: 10 }}>
           <div style={{ flex: 1 }}>
@@ -1424,7 +1430,8 @@ export default function App() {
         background: t.bg,
         color: t.textPrimary,
         fontFamily: fontBody,
-        maxWidth: 480,
+        maxWidth: ["home","caisse"].includes(section) ? 1140 : 600,
+        "--line": t.border, "--panel": t.bgElevated, "--ink": t.textPrimary, "--accent": t.accentGold,
         margin: "0 auto",
       }}>
         <div key={section} className="fade-in">
