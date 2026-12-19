@@ -38,6 +38,7 @@ function uid() {
 
 const LS_KEYS = {
   theme: "csm_theme_v1",
+  palette: "csm_palette_v1",
 };
 
 function loadJSON(key, fallback) {
@@ -117,56 +118,46 @@ function computeFloat(quantities) {
 /* Theme                                                                */
 /* ------------------------------------------------------------------ */
 
-const darkTokens = {
-  name: "dark",
-  bg: "#191a1d",
-  bgElevated: "#242529",
-  bgElevated2: "#303136",
-  bgInput: "#131417",
-  border: "#303136",
-  borderStrong: "#424348",
-  borderInput: "#53555b",
-  textPrimary: "#f7f7f8",
-  textSecondary: "#e0e1e5",
-  textMuted: "#aaabb1",
-  textFaint: "#898b92",
-  accentGold: "#ffda39",
-  accentGoldDark: "#f9be19",
-  accentBlue: "#7fb0e0",
-  danger: "#e2685c",
-  dangerBg: "#241512",
-  dangerBorder: "#47241e",
-  success: "#83c99a",
-  shadow: "rgba(0,0,0,0.35)",
+const palettes = {
+  glacier: {
+    label:"Glacier",
+    dark:  ["#090e16","#101925","#192432","#273545","#91ceff","#afbcce","#81e3cb"],
+    light: ["#f5f8fd","#ffffff","#e7eef8","#d7e1ef","#1156ca","#53627b","#006956"],
+  },
+  iris: {
+    label:"Iris",
+    dark:  ["#100f17","#1a1825","#272336","#353149","#c6b5ff","#bab5ce","#8bdbff"],
+    light: ["#f8f7fd","#ffffff","#eeeaf9","#e0dcef","#6342d1","#645e77","#006991"],
+  },
+  cerise: {
+    label:"Cerise",
+    dark:  ["#180f13","#22171d","#34232b","#47313b","#ffa5be","#d0b4bd","#b2c6ff"],
+    light: ["#fffafa","#ffffff","#f8edef","#efdcdf","#ac1743","#735760","#404aa1"],
+  },
 };
 
-const lightTokens = {
-  name: "light",
-  bg: "#e5e5e3",
-  bgElevated: "#ffffff",
-  bgElevated2: "#d3d4d3",
-  bgInput: "#f4f4f3",
-  border: "#c7c8c8",
-  borderStrong: "#bbbcbf",
-  borderInput: "#a0a1a4",
-  textPrimary: "#17181a",
-  textSecondary: "#37383d",
-  textMuted: "#55565b",
-  textFaint: "#686970",
-  accentGold: "#745300",
-  accentGoldDark: "#583c00",
-  accentBlue: "#35688f",
-  danger: "#c1473b",
-  dangerBg: "#fbecea",
-  dangerBorder: "#efc7be",
-  success: "#3d8358",
-  shadow: "rgba(90,70,40,0.12)",
-};
+function themeTokens(palette, name) {
+  const dark = name === "dark";
+  const [bg,bgElevated,bgElevated2,border,accent,textMuted,accentBlue] = palettes[palette][name];
+  return {
+    name, bg, bgElevated, bgElevated2, border, accent, accentBlue, textMuted,
+    bgInput: dark ? bg : bgElevated2,
+    borderStrong: border, borderInput: textMuted,
+    textPrimary: dark ? "#f8f9ff" : palettes[palette].dark[0],
+    textSecondary: dark ? "#e0e3ec" : "#373746",
+    textFaint: textMuted,
+    danger: dark ? "#ff9a9c" : "#a11e31",
+    dangerBg: dark ? "#30191e" : "#fbecee",
+    dangerBorder: dark ? "#562b33" : "#efc7be",
+    success: dark ? "#83dec5" : "#17694d",
+    shadow: dark ? "rgba(0,0,0,.24)" : "rgba(30,35,61,.08)",
+  };
+}
 
 const fontHeading = "'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 const fontBody = "'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 
-const ThemeContext = createContext({ t: darkTokens, themeName: "dark", toggleTheme: () => {} });
+const ThemeContext = createContext({ t: themeTokens("glacier","dark"), themeName: "dark", toggleTheme: () => {} });
 function useTheme() {
   return useContext(ThemeContext);
 }
@@ -192,13 +183,13 @@ const globalStyles = `
   input:focus { outline: none; }
   input[type=number]::-webkit-inner-spin-button,
   input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
-  ::selection { background: rgba(227,181,99,0.35); }
+  ::selection { background: color-mix(in srgb,var(--focus-ring) 30%,transparent); }
 
   button { cursor: pointer; font-family: inherit; }
   button:disabled { cursor: default; }
   a, button, [role="button"] { -webkit-tap-highlight-color: transparent; }
 
-  :focus-visible { outline: 2px solid var(--focus-ring, #ffda39); outline-offset: 2px; border-radius: 6px; }
+  :focus-visible { outline: 2px solid var(--focus-ring, #91ceff); outline-offset: 2px; border-radius: 6px; }
 
   .row-hover { transition: background 0.15s ease; }
   .row-hover:active { background: rgba(127,127,127,0.14) !important; }
@@ -261,8 +252,8 @@ function Btn({ children, onClick, variant = "primary", style, disabled }) {
   };
   const variants = {
     primary: {
-      background: `linear-gradient(135deg, ${t.accentGoldDark}, ${t.accentGold})`,
-      color: t.name === "light" ? "white" : "#22170e",
+      background: t.accent,
+      color: t.name === "light" ? "white" : t.bg,
       boxShadow: `0 4px 14px ${t.shadow}`,
     },
     ghost:   { background: t.bgElevated2, border: `1px solid ${t.borderStrong}`, color: t.textSecondary },
@@ -395,7 +386,7 @@ function StepList({ steps }) {
         }}>
           <span style={{
             flexShrink: 0, width: 20, height: 20, borderRadius: "50%",
-            background: `${t.accentGold}22`, color: t.accentGold,
+            background: `${t.accent}22`, color: t.accent,
             fontSize: 11, fontWeight: 700,
             display: "flex", alignItems: "center", justifyContent: "center",
           }}>
@@ -419,7 +410,7 @@ function BulletList({ items }) {
           display: "flex", gap: 8, padding: "6px 0",
           borderBottom: i < items.length - 1 ? `1px solid ${t.border}` : "none",
         }}>
-          <span style={{ color: t.accentGold }}>•</span>
+          <span style={{ color: t.accent }}>•</span>
           <span style={{ fontSize: 13, color: t.textSecondary, lineHeight: 1.5 }}>{it}</span>
         </li>
       ))}
@@ -432,7 +423,7 @@ function AllocTable({ alloc, title, variant }) {
   const rows = DENOMINATIONS.filter(d => (alloc[d.label] || 0) > 0);
   const total = rows.reduce((s, d) => s + (alloc[d.label] || 0) * d.value, 0);
   const isFloat = variant === "float";
-  const accent = isFloat ? t.accentGold : t.accentBlue;
+  const accent = isFloat ? t.accent : t.accentBlue;
 
   return (
     <div className="slide-up" style={{
@@ -552,7 +543,7 @@ function SectionIcon({ id, color, size = 15 }) {
 }
 
 function SectionSwitcher({ active, onChange }) {
-  const { t } = useTheme();
+  const { t, palette, setPalette } = useTheme();
   const [open, setOpen] = useState(false);
 
   return (
@@ -593,6 +584,14 @@ function SectionSwitcher({ active, onChange }) {
             width: 232,
             boxShadow: `0 12px 32px ${t.shadow}`,
           }}>
+            <div className="palettes" role="group" aria-label="Palette">
+              {Object.entries(palettes).map(([id,choice])=>
+                <button key={id} aria-pressed={palette === id}
+                  onClick={()=>{ setPalette(id); setOpen(false); }}>
+                  <span style={{background:choice[t.name][4]}}/>{choice.label}
+                </button>
+              )}
+            </div>
             {SECTIONS.map(s => (
               <div
                 key={s.id}
@@ -602,15 +601,15 @@ function SectionSwitcher({ active, onChange }) {
                   display: "flex", alignItems: "center", gap: 10,
                   padding: "12px 14px",
                   paddingLeft: s.id === active ? 11 : 14,
-                  borderLeft: s.id === active ? `3px solid ${t.accentGold}` : "3px solid transparent",
-                  background: s.id === active ? `${t.accentGold}12` : "transparent",
+                  borderLeft: s.id === active ? `3px solid ${t.accent}` : "3px solid transparent",
+                  background: s.id === active ? `${t.accent}12` : "transparent",
                   borderBottom: `1px solid ${t.border}`,
                   fontSize: 13.5,
                   fontWeight: s.id === active ? 700 : 500,
                   color: s.id === active ? t.textPrimary : t.textSecondary,
                 }}
               >
-                <SectionIcon id={s.id} color={s.id === active ? t.accentGold : t.textMuted} />
+                <SectionIcon id={s.id} color={s.id === active ? t.accent : t.textMuted} />
                 {s.label}
               </div>
             ))}
@@ -653,7 +652,7 @@ function ViewHeader({ activeSection, onSectionChange, title, right, children }) 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: title ? 16 : 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <SectionSwitcher active={activeSection} onChange={onSectionChange} />
-          <div style={{ fontSize: 10.5, letterSpacing: 2.5, color: t.accentGold, textTransform: "uppercase", fontWeight: 700 }}>
+          <div style={{ fontSize: 10.5, letterSpacing: 2.5, color: t.accent, textTransform: "uppercase", fontWeight: 700 }}>
             Café St. Mary
           </div>
         </div>
@@ -707,7 +706,7 @@ function FormationView({ activeSection, onSectionChange }) {
     <div>
       <ViewHeader activeSection={activeSection} onSectionChange={onSectionChange} title="Formation" />
       <div style={{ padding: "16px 14px 40px" }}>
-        <InfoCard title="Bienvenue" accent={t.accentGold}></InfoCard>
+        <InfoCard title="Bienvenue" accent={t.accent}></InfoCard>
 
         <InfoCard title="Ouverture de caisse">
           <StepList steps={[]} />
@@ -737,7 +736,7 @@ function AboutView({ activeSection, onSectionChange }) {
     <div>
       <ViewHeader activeSection={activeSection} onSectionChange={onSectionChange} title="À propos" />
       <div style={{ padding: "16px 14px 40px" }}>
-        <InfoCard title="Notre histoire" accent={t.accentGold}></InfoCard>
+        <InfoCard title="Notre histoire" accent={t.accent}></InfoCard>
 
         <InfoCard title="Notre mission"></InfoCard>
 
@@ -764,7 +763,7 @@ function MenuView({ activeSection, onSectionChange }) {
     <div>
       <ViewHeader activeSection={activeSection} onSectionChange={onSectionChange} title="Menu" />
       <div style={{ padding: "16px 14px 40px" }}>
-        <InfoCard title="Gourmet" accent={t.accentGold}>
+        <InfoCard title="Gourmet" accent={t.accent}>
           <BulletList items={SANDWICHES_GOURMET} />
         </InfoCard>
         <InfoCard title="Traditionnel">
@@ -958,7 +957,7 @@ function ClosingChecklistView({ activeSection, onSectionChange }) {
     <div>
       <ViewHeader activeSection={activeSection} onSectionChange={onSectionChange} title="Fermeture" />
       <div style={{ padding: "16px 14px 40px" }}>
-        <InfoCard title="Fermeture de la caisse" accent={t.accentGold}>
+        <InfoCard title="Fermeture de la caisse" accent={t.accent}>
           <BulletList items={CLOSING_CAISSE} />
         </InfoCard>
         <InfoCard title="Fermeture du poste sandwichs" accent={t.accentBlue}>
@@ -1070,7 +1069,7 @@ function CashHistoryView({ activeSection, onSectionChange }) {
                       <div style={{ fontSize: 12, color: t.textMuted, marginTop: 2, fontVariantNumeric: "tabular-nums" }}>Dépôt : {fmt(depotTotal)}</div>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                      <div style={{ fontSize: 16, fontWeight: 700, color: t.accentGold, fontVariantNumeric: "tabular-nums" }}>{fmt(entry.totalCents)}</div>
+                      <div style={{ fontSize: 16, fontWeight: 700, color: t.accent, fontVariantNumeric: "tabular-nums" }}>{fmt(entry.totalCents)}</div>
                       <button
                         onClick={(e) => { e.stopPropagation(); setPinAction({ title: "Supprimer ce comptage", run: (pin) => removeEntry(entry.id, pin) }); }}
                         aria-label="Supprimer ce comptage"
@@ -1228,7 +1227,12 @@ export default function App() {
 
   useEffect(() => saveJSON(LS_KEYS.theme, themeName), [themeName]);
 
-  const t = themeName === "light" ? lightTokens : darkTokens;
+  const [palette, setPalette] = useState(() => {
+    const stored = loadJSON(LS_KEYS.palette, "glacier");
+    return Object.hasOwn(palettes, stored) ? stored : "glacier";
+  });
+  useEffect(() => saveJSON(LS_KEYS.palette, palette), [palette]);
+  const t = themeTokens(palette, themeName === "light" ? "light" : "dark");
   useEffect(() => {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.bg);
   }, [t.bg]);
@@ -1237,16 +1241,17 @@ export default function App() {
   const ActiveView = VIEWS[section] || HomeView;
 
   return (
-    <ThemeContext.Provider value={{ t, themeName, toggleTheme }}>
-      <style>{`body { background: ${t.bg}; --focus-ring: ${t.accentGold}; }`}</style>
+    <ThemeContext.Provider value={{ t, themeName, toggleTheme, palette, setPalette }}>
+      <style>{`body { background: ${t.bg}; --focus-ring: ${t.accent}; }`}</style>
       <style>{globalStyles}</style>
-      <div data-skin={themeName} style={{
+      <div data-skin={t.name} style={{
         minHeight: "100svh",
         background: t.bg,
         color: t.textPrimary,
         fontFamily: fontBody,
         maxWidth: 500,
-        "--line": t.border, "--panel": t.bgElevated, "--ink": t.textPrimary, "--accent": t.accentGold,
+        "--base": t.bg, "--key": t.bgElevated2, "--muted": t.textMuted, "--deposit": t.accentBlue,
+        "--line": t.border, "--panel": t.bgElevated, "--ink": t.textPrimary, "--accent": t.accent,
         margin: "0 auto",
       }}>
         <div key={section} className="fade-in">
