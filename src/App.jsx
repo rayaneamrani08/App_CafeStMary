@@ -1,4 +1,4 @@
-import {Counter, Glyph} from "./Counter";
+import {Counter, Glyph, CashArt} from "./Counter";
 import { useState, useEffect, useCallback, useContext, createContext, useRef } from "react";
 
 /* ------------------------------------------------------------------ */
@@ -1112,17 +1112,32 @@ function CashHistoryView({ activeSection, onSectionChange }) {
 /* Compteur de caisse                                                   */
 /* ------------------------------------------------------------------ */
 
-function ReceiptGroup({title, alloc}) {
-  const rows = DENOMINATIONS.filter(d => alloc[d.label]);
-  const total = rows.reduce((sum,d) => sum + alloc[d.label] * d.value,0);
-  return <section className="receipt-group">
-    <h3><span>{title}</span><strong>{fmt(total)}</strong></h3>
-    {rows.map(d => <div key={d.label}>
-      <span>{d.label}</span><span>× {alloc[d.label]}</span>
-      <span>{fmt(alloc[d.label] * d.value)}</span>
-    </div>)}
-    {!rows.length && <p>Aucun montant</p>}
-  </section>;
+function SplitTable({floatAlloc, depotAlloc}) {
+  const piles = [
+    {name:"Float", action:"Garder", alloc:floatAlloc},
+    {name:"Dépôt", action:"Retirer", alloc:depotAlloc},
+  ];
+  const rows = ["billet","piece","rouleau"].flatMap(type =>
+    DENOMINATIONS.filter(d => d.type === type && (floatAlloc[d.label] || depotAlloc[d.label])).reverse()
+  );
+  return <table className="split">
+    <thead><tr>
+      <th scope="col">Coupure</th>
+      {piles.map(({name,action,alloc})=>{
+        const amount = rows.reduce((sum,d)=>sum + alloc[d.label]*d.value,0);
+        return <th scope="col" key={name}>
+          <span>{name}</span><strong>{fmt(amount)}</strong><small>{action}</small>
+        </th>;
+      })}
+    </tr></thead>
+    <tbody>{rows.map(d=><tr key={d.label}>
+      <th scope="row"><CashArt d={d}/><span>{d.label.replace("Pièce ","").replace("Billet ","").replace(/([¢$])/," $1")}</span></th>
+      {piles.map(({name,alloc})=>{
+        const n = alloc[d.label];
+        return <td key={name}>{n ? <><b>× {n}</b><small>{fmt(n*d.value)}</small></> : <span>—</span>}</td>;
+      })}
+    </tr>)}</tbody>
+  </table>;
 }
 
 function CaisseView({ activeSection, onSectionChange }) {
@@ -1177,18 +1192,15 @@ function CaisseView({ activeSection, onSectionChange }) {
       <Counter denoms={DENOMINATIONS} quantities={quantities} change={handleChange}
         total={totalCents} target={FLOAT_TARGET} fmt={fmt} calculate={calculate} reset={reset} busy={busy}/>
       <dialog className="ticket" ref={ticket} aria-label="Résultat du comptage" onClose={()=>setResult(null)}>
-        <header><strong>Café St. Mary</strong>
+        <header><span>Total compté</span><strong>{fmt(totalCents)}</strong>
           <button aria-label="Fermer" onClick={()=>ticket.current.close()}><Glyph name="close"/></button>
         </header>
-        {result && <>
-          <div className="grand-total">Total compté<strong>{fmt(totalCents)}</strong></div>
-          {result.error ? <p role="alert">{result.message}</p> : <>
-            {result.saveError && <p role="alert">{result.saveError}</p>}
-            <ReceiptGroup alloc={result.floatAlloc} title="À garder en caisse"/>
-            <ReceiptGroup alloc={result.depotAlloc} title="Dépôt"/>
-            <div className="barcode" aria-hidden="true"/>
-          </>}
-        </>}
+        {result && (result.error ? <p role="alert">{result.message}</p> : <>
+          {result.saveError && <p role="alert">{result.saveError}</p>}
+          <div className="split-scroll">
+            <SplitTable floatAlloc={result.floatAlloc} depotAlloc={result.depotAlloc}/>
+          </div>
+        </>)}
       </dialog>
     </main>
   );

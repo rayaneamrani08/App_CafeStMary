@@ -121,28 +121,41 @@ body:has(dialog[open]) {overflow:hidden}
   .price small {font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.meter div{transition:none}}
-/* Thermal receipt */
+/* Count both piles without losing the column labels on long lists. */
 .ticket {
-  background:#f8f7ef;color:#19191b;font:14px/1.5 Menlo,monospace;
-  padding:0 5% 32px;border-radius:6px;border:none;
-  padding-inline:min(5vw,22px);
-  mask:linear-gradient(black 0 0) top / 100% calc(100% - 8px) no-repeat,
-    conic-gradient(from -45deg at bottom,black 90deg,transparent 0) bottom / 16px 8px repeat-x;
+  width:min(96%,480px);padding:0;max-height:90svh;overflow:hidden;
+  background:var(--panel);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
 }
-.ticket[open] {animation:print-ticket .32s ease-out}
-@keyframes print-ticket {from{clip-path:inset(0 0 85%);opacity:.3}to{clip-path:inset(0);opacity:1}}
-.ticket header {position:sticky;top:0;background:#f8f7ef;padding:12px 0;margin:0;border-bottom:2px dashed #333;font-family:-apple-system,Arial,sans-serif;letter-spacing:-1px}
-.ticket header button {background:#e7e6df}
-.ticket .grand-total,.receipt-group h3 {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.grand-total {text-transform:uppercase;padding:12px 0;font-weight:700}
-.grand-total strong {font-size:23px;letter-spacing:-1px}
-.receipt-group {padding:16px 0;border-top:1px dashed #444}
-.receipt-group h3 {font-size:13px;letter-spacing:-.4px;margin-bottom:10px}
-.receipt-group strong {font-size:17px;background:#ffdc3c;padding:2px 6px}
-.receipt-group>div {display:grid;grid-template-columns:1.3fr .7fr 1fr;gap:4px;padding:4px 0;font-size:clamp(12px,3.5vw,15px);overflow-wrap:anywhere}
-.receipt-group>div span:last-child {text-align:right}
-.ticket [role=alert] {color:#a52515;padding:10px 0}
-.barcode {height:34px;width:60%;margin:10px auto 0;background:repeating-linear-gradient(90deg,#222 0 2px,transparent 2px 4px,#222 4px 5px,transparent 5px 6px,#222 6px 10px,transparent 10px 13px,#222 13px 14px,transparent 14px 17px)}
+.ticket[open] {display:flex;flex-direction:column}
+.ticket header {margin:0;padding:10px 12px 10px 16px;gap:10px}
+.ticket header span {font-size:15px;color:var(--muted);font-weight:600}
+.ticket header strong {font-size:22px;margin-right:auto;letter-spacing:-.6px}
+.ticket header button {flex-shrink:0}
+.ticket [role=alert] {padding:12px 16px 18px;font-size:15px;font-weight:600}
+.split-scroll {overflow:auto;overscroll-behavior:contain}
+.split {width:100%;table-layout:fixed;border-spacing:0;text-align:center;font-variant-numeric:tabular-nums}
+.split th:first-child {width:25%}
+.split thead th {position:sticky;top:0;z-index:1;background:var(--inset);color:var(--muted);padding:12px 1px;font-size:13px}
+.split thead th:nth-child(2) {background:#ffda35;color:#211b05}
+.split thead th:nth-child(3) {background:#a0d4ff;color:#082543}
+.split thead span {font-size:17px;text-transform:uppercase;font-weight:800;letter-spacing:.5px}
+.split strong {display:block;font-size:clamp(20px,6vw,29px);line-height:1.2;letter-spacing:-.9px;margin:4px 0;overflow-wrap:anywhere}
+.split small {display:block;font-size:14px}
+.split tbody th,.split td {padding:10px 2px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.split tbody th {font-size:14px}
+.split tbody th>span:last-child {display:block;margin-top:4px}
+.split .banknote,.split .specimen {display:grid;margin:0 auto;width:46px}
+.split .piece {zoom:.8}
+.split .rouleau {zoom:.85}
+.split td {border-left:1px solid var(--line)}
+.split td:nth-child(2) {background:#ffcf1310;color:#ffda35}
+.split td:nth-child(3) {background:#5cb3ff12;color:#a0d4ff}
+[data-skin=light] .split td:nth-child(2) {color:#694400;background:#fff7d5}
+[data-skin=light] .split td:nth-child(3) {color:#003d80;background:#e8f4ff}
+.split td b {font-size:clamp(24px,7vw,31px);letter-spacing:-.7px}
+.split td small {margin-top:3px;color:var(--ink);font-weight:500}
+.split td>span {color:var(--muted);font-size:21px}
+@media(max-width:350px){.split strong {font-size:18px}.split thead th:first-child {font-size:11px}.split tbody th {font-size:12px}}
 @media(max-height:700px) {
   .device {gap:7px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
   .tray {min-height:57px;padding-block:2px}
@@ -160,4 +173,3 @@ body:has(dialog[open]) {overflow:hidden}
   .modes,.stepper {padding:3px}
   .controls button {height:46px}
 }
-@media(prefers-reduced-motion:reduce){.ticket[open]{animation:none}}

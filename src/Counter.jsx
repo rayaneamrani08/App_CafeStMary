@@ -48,7 +48,7 @@ export function Glyph({name}) {
 }
 
 const bills = {50:"#ff8b83",20:"#8bdba3",10:"#c2adfa",5:"#89c6ff"};
-function CashArt({d}) {
+export function CashArt({d}) {
   const value = d.label.split(" ")[1].replace("$","");
   if(d.type==="billet") return <svg className="banknote" viewBox="0 0 64 36" aria-hidden="true" style={{color:bills[value]}}>
     <rect width="64" height="36" rx="4" fill="currentColor"/>
