@@ -1,8 +1,6 @@
-import {useState} from "react";
 import "./cafe.css";
 
 const paths = {
-  down:"M6 9l6 6 6-6",
   reset:"M3 11a9 9 0 1 1 2.2 7M3 4v7h7",
   arrow:"M3 12h17m-7-7 7 7-7 7",
   billet:"M2 5h20v14H2z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M5 12h.1m13.8 0h.1",
@@ -32,9 +30,6 @@ export function CashArt({d}) {
 
 const groups = {billet:"Billets",piece:"Pièces",rouleau:"Rouleaux"};
 export function Counter({denoms, quantities, change, total, target, fmt, calculate, reset, busy}) {
-  const [tab,setTab] = useState("billet");
-  const rows = denoms.filter(d=>d.type===tab).reverse();
-  const subtotal = rows.reduce((s,d)=>s+d.value*(quantities[d.label]||0),0);
   const full = total>=target;
   const [dollars, fraction] = fmt(total).split(",");
   return <>
@@ -50,32 +45,33 @@ export function Counter({denoms, quantities, change, total, target, fmt, calcula
       </div>
       <div className="meter" aria-hidden="true"><div style={{width:Math.min(100,total/target*100)+"%"}}/></div>
     </section>
-    <div className="category">
-      <Glyph name={tab}/>
-      <span aria-hidden="true">{groups[tab]}</span>
-      <strong>{fmt(subtotal)}</strong>
-      <Glyph name="down"/>
-      <select aria-label="Type de monnaie" value={tab} onChange={e=>setTab(e.target.value)}>
-        {Object.entries(groups).map(([key,label])=><option key={key} value={key}>{label}</option>)}
-      </select>
-    </div>
-    <div key={tab} className="trays fade-in">
-      {rows.map(d=>{
-        const count = quantities[d.label]||0;
-        const update = val=>change(d.label,val||"");
-        return <div className="tray" key={d.label} data-used={!!count}>
-          <CashArt d={d}/>
-          <div className="price"><b>{d.label.split(" ")[1].replace(/([¢$])/," $1")}</b>
-            <small>{d.rouleauQty && !count ? d.rouleauQty+" × "+fmt(d.coinValue) : fmt(count*d.value)}</small>
-          </div>
-          <div className="stepper">
-            <button aria-label={"Retirer un élément · "+d.label} disabled={!count} onClick={()=>update(count-1)}><Glyph name="minus"/></button>
-            <input inputMode="numeric" pattern="[0-9]*" aria-label={"Quantité — "+d.label} value={count||""} placeholder="0"
-              onFocus={e=>e.target.select()} onKeyDown={e=>{if(e.key==="Enter")e.target.blur()}}
-              onChange={e=>{if(/^\d{0,9}$/.test(e.target.value))update(Number(e.target.value))}}/>
-            <button aria-label={"Ajouter un élément · "+d.label} onClick={()=>update(count+1)}><Glyph name="plus"/></button>
-          </div>
-        </div>;
+    <div className="cash-list" role="region" aria-label="Comptage par catégorie" tabIndex={0}>
+      {Object.entries(groups).map(([type,label])=>{
+        const rows = denoms.filter(d=>d.type===type).reverse();
+        const subtotal = rows.reduce((sum,d)=>sum+d.value*(quantities[d.label]||0),0);
+        return <section key={type} aria-labelledby={type}>
+          <h2 className="category" id={type}>
+            <Glyph name={type}/>{label}
+            <strong>{fmt(subtotal)}</strong>
+          </h2>
+          {rows.map(d=>{
+            const count = quantities[d.label]||0;
+            const update = val=>change(d.label,val||"");
+            return <div className="tray" key={d.label} data-used={!!count}>
+              <CashArt d={d}/>
+              <div className="price"><b>{d.label.split(" ")[1].replace(/([¢$])/," $1")}</b>
+                <small>{d.rouleauQty && !count ? d.rouleauQty+" × "+fmt(d.coinValue) : fmt(count*d.value)}</small>
+              </div>
+              <div className="stepper">
+                <button aria-label={"Retirer un élément · "+d.label} disabled={!count} onClick={()=>update(count-1)}><Glyph name="minus"/></button>
+                <input inputMode="numeric" pattern="[0-9]*" aria-label={"Quantité — "+d.label} value={count||""} placeholder="0"
+                  onFocus={e=>e.target.select()} onKeyDown={e=>{if(e.key==="Enter")e.target.blur()}}
+                  onChange={e=>{if(/^\d{0,9}$/.test(e.target.value))update(Number(e.target.value))}}/>
+                <button aria-label={"Ajouter un élément · "+d.label} onClick={()=>update(count+1)}><Glyph name="plus"/></button>
+              </div>
+            </div>;
+          })}
+        </section>;
       })}
     </div>
     <div className="controls">

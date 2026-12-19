@@ -72,15 +72,16 @@
 }
 [data-skin=light] .stepper button,[data-skin=light] .controls button:first-child {background:var(--panel);box-shadow:var(--raise)}
 .category {
-  position:relative;gap:10px;padding:0 16px;min-height:54px;border-radius:15px;
+  position:sticky;top:0;z-index:1;gap:10px;padding:0 16px;min-height:46px;border-radius:15px;
   background:var(--key);color:var(--accent);font-size:17px;font-weight:650;
 }
 .category strong {margin-left:auto;color:var(--ink);font-size:16px;overflow-wrap:anywhere}
 .category svg {flex-shrink:0}
-.category select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
-.category:focus-within {outline:2px solid var(--accent);outline-offset:2px}
-.trays {flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
-.tray {flex:1;min-height:60px;max-height:106px;gap:clamp(8px,3.4vw,16px);padding:4px 2px}
+.register {height:calc(100dvh - env(safe-area-inset-top))}
+.register .device-head {position:relative;z-index:2}
+.cash-list {flex:1;min-height:0;overflow-y:auto;scroll-padding-top:52px;overscroll-behavior-y:contain}
+.cash-list section+section {margin-top:10px}
+.tray {min-height:clamp(68px,9svh,86px);gap:clamp(8px,3.4vw,16px);padding:4px 2px}
 .tray+.tray {border-top:1px solid var(--line)}
 .banknote,.specimen {width:clamp(48px,15vw,68px);flex-shrink:0;filter:drop-shadow(0 2px 1px #0005)}
 .banknote {transform:rotate(-5deg)}
@@ -168,7 +169,6 @@ body:has(dialog[open]) {overflow:hidden}
   .device {gap:5px}
   .balance output {font-size:min(8svh,var(--fit));margin:0 0 3px}
   .meter {height:4px;margin-top:4px}
-  .category {min-height:46px}
   .tray {min-height:53px;padding-block:0}
   .stepper {padding:3px}
   .controls button {height:46px}
