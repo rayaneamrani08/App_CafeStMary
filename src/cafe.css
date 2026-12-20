@@ -4,7 +4,22 @@
   --on-accent:var(--base);
   --case:radial-gradient(ellipse 95% 40% at 50% 0%,color-mix(in srgb,var(--accent) 10%,transparent),transparent),var(--base);
   --raise:inset 0 1px 0 #ffffff0d,0 2px 5px #0002;
-  padding-top:env(safe-area-inset-top);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-left:env(safe-area-inset-left,0px);
+  --safe-right:env(safe-area-inset-right,0px);
+  --screen-height:var(--portrait-height,100dvh);
+  min-height:var(--screen-height);
+  max-width:500px;
+}
+[data-skin]:not([data-view="caisse"]) {
+  padding:var(--safe-top) var(--safe-right) 0 var(--safe-left);
+}
+@media (orientation:landscape) {
+  [data-skin] {--screen-height:var(--landscape-height,100dvh)}
+}
+@media (orientation:landscape) and (max-height:500px) {
+  [data-skin] {max-width:none}
 }
 [data-skin=light] {
   --inset:var(--key);
@@ -63,9 +78,10 @@
   --hairline:#ffffff16;
   --top:74px;
   --card:170px;
-  --bottom:max(18px,env(safe-area-inset-bottom));
+  --bottom:max(14px,var(--safe-bottom));
   position:relative;isolation:isolate;gap:0;padding:0;
-  height:calc(100dvh - env(safe-area-inset-top));min-height:0;
+  height:var(--screen-height);min-height:0;
+  padding:var(--safe-top) var(--safe-right) var(--bottom) var(--safe-left);
   background:radial-gradient(ellipse 87% 38% at 100% 13%,var(--glow),transparent),
     radial-gradient(ellipse 80% 50% at 0 104%,var(--shade),transparent),var(--base);
 }
@@ -110,10 +126,10 @@
 .meter {height:4px;background:var(--line);margin-top:10px;border-radius:6px;overflow:hidden}
 .meter div {height:100%;border-radius:inherit;background:var(--ok)}
 .cash-list {
-  position:absolute;inset:var(--top) 0 0;overflow:auto;overscroll-behavior-y:contain;scrollbar-width:none;
-  padding:calc(var(--card) + 20px) clamp(14px,5.6vw,22px) calc(var(--bottom) + 86px);
-  scroll-padding:calc(var(--card) + 10px) 0 calc(var(--bottom) + 75px);
-  mask-image:linear-gradient(transparent,#000 65px,#000 calc(100% - 100px),transparent 100%);
+  flex:1;min-height:0;overflow:auto;overscroll-behavior-y:contain;scrollbar-width:none;
+  padding:16px clamp(14px,5.6vw,22px) 6px;
+  scroll-padding:8px 0;
+  mask-image:linear-gradient(transparent,#000 8px,#000 calc(100% - 6px),transparent);
 }
 .cash-list section+section {margin-top:24px}
 .category {font-size:20px;letter-spacing:-.5px;margin-bottom:6px}
@@ -128,7 +144,7 @@
 .stepper button {display:grid;place-items:center;background:none;width:44px;height:44px;flex:none;border-radius:50%}
 .stepper button:disabled {opacity:.4}
 .stepper input {flex:1;min-width:0;width:0;padding:0;background:none;color:inherit;text-align:center;font:550 17px/44px -apple-system,BlinkMacSystemFont,Arial,sans-serif;border:0}
-.controls {position:absolute;inset:auto 18px var(--bottom);gap:12px}
+.controls {flex:none;margin:6px 18px 0;gap:12px}
 .controls button,.ticket .return {display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:600;height:57px;width:57px;transition:transform .16s}
 .register .controls button:last-child {flex:1;background:linear-gradient(165deg,#fff3,#fff0 60%),#89848d44}
 .controls button:disabled {opacity:.65}
@@ -179,6 +195,12 @@ body:has(dialog[open]) {overflow:hidden}
   .tray {min-height:64px}
 }
 @media(max-height:480px) {
-  .register {min-height:500px}
+  .register {--top:48px;--card:86px;--bottom:max(6px,var(--safe-bottom))}
+  .register .balance {border-radius:20px}
+  .balance output {font-size:26px;margin:0}
+  .meter {margin-top:4px}
+  .controls button {height:44px}
+  .cash-list {padding-top:8px}
+  .tray {min-height:52px}
 }
 @media(prefers-reduced-motion:no-preference){.meter div{transition:width .25s}}

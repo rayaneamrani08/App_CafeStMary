@@ -1270,17 +1270,22 @@ export default function App() {
   const toggleTheme = () => setThemeName(n => (n === "dark" ? "light" : "dark"));
 
   const ActiveView = VIEWS[section] || HomeView;
+  // On a Home Screen iPhone the dynamic viewport can exclude the status bar.
+  // Read both axes once per render so rotation also works on portrait-based screens.
+  const { width, height } = window.screen;
+  const phone = navigator.standalone && Math.min(width, height) <= 500;
 
   return (
     <ThemeContext.Provider value={{ t, themeName, toggleTheme, palette, setPalette }}>
       <style>{`body { background: ${t.bg}; --focus-ring: ${t.accent}; }`}</style>
       <style>{globalStyles}</style>
-      <div data-skin={t.name} style={{
-        minHeight: "100svh",
+      <div data-skin={t.name} data-view={section} style={{
+        "--portrait-height": phone ? Math.max(width, height) + "px" : undefined,
+        "--landscape-height": phone ? Math.min(width, height) + "px" : undefined,
         background: t.bg,
         color: t.textPrimary,
         fontFamily: fontBody,
-        maxWidth: 500,
+
         "--glow": palettes[palette].glow || t.bgElevated2,
         "--shade": palettes[palette].shade || t.bgElevated,
         "--base": t.bg, "--key": t.bgElevated2, "--muted": t.textMuted, "--deposit": t.accentBlue,
