@@ -119,6 +119,26 @@ function computeFloat(quantities) {
 /* ------------------------------------------------------------------ */
 
 const palettes = {
+  midnight: {
+    label:"Bleu nuit", glow:"#345f89", shade:"#162b4a",
+    dark: ["#080e19","#101925","#192432","#273545","#9ad5ff","#bfc8d6","#81e3cb"],
+    light:["#edf4fc","#ffffff","#e7eef8","#d7e1ef","#1156ca","#53627b","#006956"],
+  },
+  titanium: {
+    label:"Titane", glow:"#494d54", shade:"#25262b",
+    dark: ["#0a0b0d","#17181b","#23252b","#393b40","#e9ebf0","#c1c2ca","#86e1cf"],
+    light:["#f0f0f2","#ffffff","#e4e5e9","#d4d5dc","#373d4b","#545764","#006956"],
+  },
+  forest: {
+    label:"Vert forêt", glow:"#286353", shade:"#153e37",
+    dark: ["#071310","#12211d","#18332b","#2d4b42","#a6f2d8","#bfd4cd","#9ccfff"],
+    light:["#edf7f3","#ffffff","#e0efe9","#c8e0d6","#006447","#47655a","#154e99"],
+  },
+  blackcurrant: {
+    label:"Cassis", glow:"#754059", shade:"#3c2039",
+    dark: ["#130c15","#241621","#352032","#51354a","#ffbcce","#d8becd","#acdfff"],
+    light:["#f9eff5","#ffffff","#f3e6ef","#e5cfdb","#902251","#725164","#334da0"],
+  },
   glacier: {
     label:"Glacier",
     dark:  ["#090e16","#101925","#192432","#273545","#91ceff","#afbcce","#81e3cb"],
@@ -588,7 +608,7 @@ function SectionSwitcher({ active, onChange }) {
               {Object.entries(palettes).map(([id,choice])=>
                 <button key={id} aria-pressed={palette === id}
                   onClick={()=>{ setPalette(id); setOpen(false); }}>
-                  <span style={{background:choice[t.name][4]}}/>{choice.label}
+                  <span style={{background:choice.glow ? `linear-gradient(135deg, ${choice.dark[4]}, ${choice.glow}, ${choice.dark[0]})` : choice[t.name][4]}}/>{choice.label}
                 </button>
               )}
             </div>
@@ -1111,32 +1131,43 @@ function CashHistoryView({ activeSection, onSectionChange }) {
 /* Compteur de caisse                                                   */
 /* ------------------------------------------------------------------ */
 
-function SplitTable({floatAlloc, depotAlloc}) {
+function CashSplit({floatAlloc, depotAlloc}) {
   const piles = [
-    {name:"Float", action:"Garder", alloc:floatAlloc},
-    {name:"Dépôt", action:"Retirer", alloc:depotAlloc},
+    {id:"float", name:"Float", action:"À laisser en caisse", alloc:floatAlloc, empty:"Caisse vide"},
+    {id:"deposit", name:"Dépôt", action:"À déposer", alloc:depotAlloc, empty:"Rien à déposer"},
   ];
-  const rows = ["billet","piece","rouleau"].flatMap(type =>
-    DENOMINATIONS.filter(d => d.type === type && (floatAlloc[d.label] || depotAlloc[d.label])).reverse()
-  );
-  return <table className="split">
-    <thead><tr>
-      <th scope="col">Coupure</th>
-      {piles.map(({name,action,alloc})=>{
-        const amount = rows.reduce((sum,d)=>sum + alloc[d.label]*d.value,0);
-        return <th scope="col" key={name}>
-          <span>{name}</span><strong>{fmt(amount)}</strong><small>{action}</small>
-        </th>;
+  const ordered = [...DENOMINATIONS].reverse();
+  return <>
+    <div className="pair">
+      {piles.map(({id,name,action,alloc})=>{
+        const amount = ordered.reduce((sum,d)=>sum + alloc[d.label]*d.value,0);
+        const value = fmt(amount);
+        return <div className={id} key={id}>
+          <b><span aria-hidden="true">{id==="float" ? "↓" : "↗"}</span> {name}</b>
+          <strong style={{"--size": (160 / value.length)+"cqw"}}>{value}</strong>
+          <small>{action}</small>
+        </div>;
       })}
-    </tr></thead>
-    <tbody>{rows.map(d=><tr key={d.label}>
-      <th scope="row"><CashArt d={d}/><span>{d.label.replace("Pièce ","").replace("Billet ","").replace(/([¢$])/," $1")}</span></th>
-      {piles.map(({name,alloc})=>{
-        const n = alloc[d.label];
-        return <td key={name}>{n ? <><b>× {n}</b><small>{fmt(n*d.value)}</small></> : <span>—</span>}</td>;
+    </div>
+    <div className="pair split-scroll">
+      {piles.map(({id,name,alloc,empty})=>{
+        const items = ordered.filter(d=>alloc[d.label]);
+        return <ul className={id} key={id} aria-label={"Détail du "+name.toLowerCase()}>
+          {!items.length && <li><small>{empty}</small></li>}
+          {items.map(d=>{
+            const count = alloc[d.label];
+            const value = d.label.split(" ")[1].replace(/([¢$])/," $1");
+            return <li key={d.label}>
+              <CashArt d={d}/>
+              <div>{count} × {value}
+                <small>{d.type==="rouleau" && "Roul. · "}{fmt(count*d.value)}</small>
+              </div>
+            </li>;
+          })}
+        </ul>;
       })}
-    </tr>)}</tbody>
-  </table>;
+    </div>
+  </>;
 }
 
 function CaisseView({ activeSection, onSectionChange }) {
@@ -1163,11 +1194,11 @@ function CaisseView({ activeSection, onSectionChange }) {
   };
 
   const calculate = async () => {
+    const calcResult = computeFloat(quantities);
     if (!canCalculate) {
-      setResult({ error: true, message: `Il manque ${fmt(FLOAT_TARGET - totalCents)} pour atteindre 300,00 $.` });
+      setResult({ ...calcResult, message: `Il manque ${fmt(FLOAT_TARGET - totalCents)} pour atteindre 300,00 $.` });
       return;
     }
-    const calcResult = computeFloat(quantities);
     setBusy(true);
     setResult(calcResult);
     try {
@@ -1191,15 +1222,15 @@ function CaisseView({ activeSection, onSectionChange }) {
       <Counter denoms={DENOMINATIONS} quantities={quantities} change={handleChange}
         total={totalCents} target={FLOAT_TARGET} fmt={fmt} calculate={calculate} reset={reset} busy={busy}/>
       <dialog className="ticket" ref={ticket} aria-label="Résultat du comptage" onClose={()=>setResult(null)}>
-        <header><span>Total compté</span><strong>{fmt(totalCents)}</strong>
+        <header><span>Total en caisse</span><strong>{fmt(totalCents)}</strong>
           <button aria-label="Fermer" onClick={()=>ticket.current.close()}><Glyph name="close"/></button>
         </header>
-        {result && (result.error ? <p role="alert">{result.message}</p> : <>
+        {result && <>
           {result.saveError && <p role="alert">{result.saveError}</p>}
-          <div className="split-scroll">
-            <SplitTable floatAlloc={result.floatAlloc} depotAlloc={result.depotAlloc}/>
-          </div>
-        </>)}
+          {result.message && <p role="alert">{result.message}</p>}
+          <CashSplit floatAlloc={result.floatAlloc} depotAlloc={result.depotAlloc}/>
+          <button className="return" onClick={()=>ticket.current.close()}>Retour au comptage</button>
+        </>}
       </dialog>
     </main>
   );
@@ -1228,8 +1259,8 @@ export default function App() {
   useEffect(() => saveJSON(LS_KEYS.theme, themeName), [themeName]);
 
   const [palette, setPalette] = useState(() => {
-    const stored = loadJSON(LS_KEYS.palette, "glacier");
-    return Object.hasOwn(palettes, stored) ? stored : "glacier";
+    const stored = loadJSON(LS_KEYS.palette, "midnight");
+    return Object.hasOwn(palettes, stored) ? stored : "midnight";
   });
   useEffect(() => saveJSON(LS_KEYS.palette, palette), [palette]);
   const t = themeTokens(palette, themeName === "light" ? "light" : "dark");
@@ -1250,6 +1281,8 @@ export default function App() {
         color: t.textPrimary,
         fontFamily: fontBody,
         maxWidth: 500,
+        "--glow": palettes[palette].glow || t.bgElevated2,
+        "--shade": palettes[palette].shade || t.bgElevated,
         "--base": t.bg, "--key": t.bgElevated2, "--muted": t.textMuted, "--deposit": t.accentBlue,
         "--line": t.border, "--panel": t.bgElevated, "--ink": t.textPrimary, "--accent": t.accent,
         margin: "0 auto",

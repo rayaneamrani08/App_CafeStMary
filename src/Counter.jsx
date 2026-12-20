@@ -39,9 +39,9 @@ export function Counter({denoms, quantities, change, total, target, fmt, calcula
         style={{"--fit": (155 / (Math.max(4,dollars.length) + 3)) + "cqw"}}>
         {dollars}<span>,{fraction}</span>
       </output>
-      <div className="goal">
+      <div className="goal" data-full={full}>
         <span>Objectif {target/100} $</span>
-        <strong>{full ? "Objectif atteint ✓" : total ? "Encore "+fmt(target-total) : "0 %"}</strong>
+        <strong>{full ? "Objectif atteint" : total ? "Encore "+fmt(target-total) : "0 %"}</strong>
       </div>
       <div className="meter" aria-hidden="true"><div style={{width:Math.min(100,total/target*100)+"%"}}/></div>
     </section>
@@ -51,7 +51,7 @@ export function Counter({denoms, quantities, change, total, target, fmt, calcula
         const subtotal = rows.reduce((sum,d)=>sum+d.value*(quantities[d.label]||0),0);
         return <section key={type} aria-labelledby={type}>
           <h2 className="category" id={type}>
-            <Glyph name={type}/>{label}
+            {label}
             <strong>{fmt(subtotal)}</strong>
           </h2>
           {rows.map(d=>{
